@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Projects{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+
+    <!-- HEADER -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="font-size: 2rem; margin: 0;">Manage Projects</h1>
+        <button class="btn btn-primary" onclick="openModal('projectUploadModal')">
+            <span class="material-icons-outlined">add</span> Upload New
+        </button>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="card" style="padding: 16px; margin-bottom: 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+        <form method="GET" style="display: flex; gap: 16px; width: 100%; align-items: center;">
+            <select name="type" onchange="this.form.submit()" style="max-width: 200px; margin-bottom: 0;">
+                <option value="">All Types</option>
+                <option value="Video" {% if request.GET.type == 'Video' %}selected{% endif %}>Video</option>
+                <option value="Image" {% if request.GET.type == 'Image' %}selected{% endif %}>Image</option>
+                <option value="3D" {% if request.GET.type == '3D' %}selected{% endif %}>3D Model</option>
+                <option value="Website" {% if request.GET.type == 'Website' %}selected{% endif %}>Website</option>
+            </select>
+            <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search projects..." style="flex-grow: 1; margin-bottom: 0;">
+            <button class="btn btn-tonal">Filter</button>
+        </form>
+    </div>
+
+    <!-- PROJECT GRID -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+        {% for p in projects %}
+        <div class="card" style="display: flex; flex-direction: column; padding: 0; overflow: hidden;">
+            <div style="height: 180px; background-color: #000; display: flex; align-items: center; justify-content: center;">
+                {% if p.type == 'Video' or p.category == 'video' %}
+                    <video src="{{ p.media.url }}" controls style="width: 100%; height: 100%; object-fit: cover;"></video>
+                {% else %}
+                    <img src="{{ p.image.url }}" alt="{{ p.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% endif %}
+            </div>
+            
+            <div style="padding: 16px; display: flex; flex-direction: column; flex-grow: 1;">
+                <h3 style="margin: 0 0 8px 0; font-size: 1.25rem;">{{ p.title }}</h3>
+                <span style="font-size: 0.875rem; color: var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); padding: 4px 8px; border-radius: 4px; align-self: flex-start; margin-bottom: 8px;">
+                    {{ p.category }}
+                </span>
+                <p style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem; margin-bottom: 16px; flex-grow: 1;">
+                    {{ p.description|truncatewords:12 }}
+                </p>
+                
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <a href="{% url 'project_detail_admin' p.id %}" class="btn btn-outlined" style="padding: 0 16px; height: 32px; font-size: 12px;">View</a>
+                    <a href="{% url 'edit_project' p.id %}" class="btn btn-outlined" style="padding: 0 16px; height: 32px; font-size: 12px;">Edit</a>
+                    <a href="{% url 'delete_project' p.id %}" class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e; padding: 0 16px; height: 32px; font-size: 12px;" onclick="return confirm('Are you sure you want to delete this project?');">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--md-sys-color-on-surface-variant);">
+            No projects found.
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- PROJECT UPLOAD MODAL -->
+<div class="modal" id="projectUploadModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title">Upload Project</span>
+            <button class="close" onclick="closeModal('projectUploadModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'upload_project' %}" style="display: flex; flex-direction: column; gap: 16px;">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Project Title" required>
+
+            <select name="category" required>
+                <option value="video">Video</option>
+                <option value="image">Image</option>
+                <option value="3d">3D Model</option>
+                <option value="website">Website</option>
+            </select>
+
+            <label class="btn btn-outlined" style="width: 100%; text-align: left; justify-content: flex-start;">
+                <span class="material-icons-outlined">image</span> Upload Thumbnail/Image
+                <input type="file" name="image" accept="image/*" style="display: none;" onchange="this.previousElementSibling.textContent = 'File Selected: ' + this.files[0].name">
+            </label>
+            
+            <label class="btn btn-outlined" style="width: 100%; text-align: left; justify-content: flex-start;">
+                 <span class="material-icons-outlined">videocam</span> Upload Video (Optional)
+                <input type="file" name="video" accept="video/*" style="display: none;" onchange="this.previousElementSibling.textContent = 'File Selected: ' + this.files[0].name">
+            </label>
+
+            <textarea name="description" placeholder="Description..." required rows="4"></textarea>
+            
+            <label class="btn btn-outlined" style="width: 100%; text-align: left; justify-content: flex-start;">
+                 <span class="material-icons-outlined">folder</span> Project File (Optional)
+                <input type="file" name="project_file" style="display: none;" onchange="this.previousElementSibling.textContent = 'File Selected: ' + this.files[0].name">
+            </label>
+
+            <input type="url" name="live_link" placeholder="Live Site Link (optional)">
+            
+            <div style="display: flex; justify-content: flex-end; gap: 16px;">
+                 <button type="button" class="btn btn-outlined" onclick="closeModal('projectUploadModal')">Cancel</button>
+                 <button type="submit" class="btn btn-primary">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}

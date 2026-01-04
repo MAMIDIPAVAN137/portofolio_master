@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 40px;">
+    
+    <div class="card" style="max-width: 600px; margin: 0 auto; padding: 40px;">
+        <h1 style="text-align: center; margin-bottom: 32px;">Edit Profile</h1>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 16px;">
+                 <label style="display: block; margin-bottom: 8px;">Full Name</label>
+                 <input type="text" name="full_name" value="{{ user.get_full_name }}" required>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                 <label style="display: block; margin-bottom: 8px;">Email Address</label>
+                 <input type="email" name="email" value="{{ user.email }}" required>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 8px;">Gender</label>
+                <select name="gender" required>
+                    <option value="" disabled>Select Gender</option>
+                    <option value="Male" {% if user.customprofile.gender == "Male" %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if user.customprofile.gender == "Female" %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if user.customprofile.gender == "Other" %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                 <label style="display: block; margin-bottom: 8px;">Phone Number</label>
+                 <input type="text" name="phone" value="{{ user.customprofile.phone }}" required>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px;">Profile Image</label>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    {% if user.customprofile.image %}
+                        <img src="{{ user.customprofile.image.url }}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                    {% endif %}
+                    <input type="file" name="profile_image" accept="image/*">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Update Profile</button>
+            
+            <div style="margin-top: 16px; text-align: center;">
+                 <a href="{% url 'profile' %}" style="text-decoration: none; color: var(--md-sys-color-primary);">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

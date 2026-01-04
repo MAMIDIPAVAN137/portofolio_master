@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gallery{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+    <h1 style="text-align: center; margin-bottom: 32px;">Gallery</h1>
+
+    <div style="column-count: 3; column-gap: 16px;">
+        {% for item in items %}
+        <div class="card" style="padding: 0; overflow: hidden; cursor: pointer; transition: transform 0.2s; margin-bottom: 16px; page-break-inside: avoid; break-inside: avoid;" 
+             onclick="openGalleryModal('{{ item.file.url }}', '{{ item.media_type }}', '{{ item.title }}')">
+            
+            <div style="background-color: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                 {% if item.media_type == 'video' %}
+                    <div style="position: relative; width: 100%;">
+                        <video src="{{ item.file.url }}" style="width: 100%; display: block;"></video>
+                        <span class="material-icons-outlined" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">play_circle</span>
+                    </div>
+                 {% else %}
+                    <img src="{{ item.file.url }}" alt="{{ item.title }}" style="width: 100%; height: auto; display: block;">
+                 {% endif %}
+            </div>
+            
+            <div style="padding: 12px;">
+                <h3 style="font-size: 1rem; margin: 0;">{{ item.title }}</h3>
+                {% if item.description %}
+                    <p style="font-size: 0.875rem; color: var(--md-sys-color-on-surface-variant); margin-top: 4px;">{{ item.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <style>
+        @media (max-width: 900px) {
+            div[style*="column-count: 3"] {
+                column-count: 2 !important;
+            }
+        }
+        @media (max-width: 600px) {
+            div[style*="column-count: 3"] {
+                column-count: 1 !important;
+            }
+        }
+    </style>
+
+</div>
+
+<!-- GALLERY MODAL -->
+<div class="modal" id="galleryModal">
+    <div class="modal-content" style="background: black; color: white; padding: 0; max-width: 900px; width: 95%;">
+        <div style="padding: 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1);">
+            <h3 id="modalTitle" style="margin: 0; font-size: 1.1rem;">Title</h3>
+            <button class="close" onclick="document.getElementById('galleryModal').style.display='none'" style="color: white;">&times;</button>
+        </div>
+        <div id="modalBody" style="display: flex; align-items: center; justify-content: center; min-height: 400px; background: black;">
+            <!-- Content -->
+        </div>
+    </div>
+</div>
+
+<script>
+    function openGalleryModal(url, type, title) {
+        const modal = document.getElementById('galleryModal');
+        const body = document.getElementById('modalBody');
+        const titleEl = document.getElementById('modalTitle');
+        
+        titleEl.innerText = title;
+        
+        if (type === 'video') {
+            body.innerHTML = `<video src="${url}" controls autoplay style="width: 100%; max-height: 80vh;"></video>`;
+        } else {
+            body.innerHTML = `<img src="${url}" style="width: 100%; max-height: 80vh; object-fit: contain;">`;
+        }
+        
+        modal.style.display = 'flex';
+    }
+    
+    window.onclick = function(event) {
+        const modal = document.getElementById('galleryModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+            document.getElementById('modalBody').innerHTML = '';
+        }
+    }
+</script>
+{% endblock %}

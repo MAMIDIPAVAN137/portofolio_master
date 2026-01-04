@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding-top: 40px; padding-bottom: 40px;">
+    
+    <div class="card" style="width: 100%; max-width: 500px; padding: 40px;">
+        <h1 style="text-align: center; margin-bottom: 32px; font-weight: 500;">Create Account</h1>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 16px;">
+                <input type="text" name="full_name" placeholder="Full Name" required>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                <input type="email" name="email" placeholder="Email Address" required>
+            </div>
+
+            <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                 <input type="password" name="password1" placeholder="Password" required style="flex: 1;">
+                 <input type="password" name="password2" placeholder="Confirm" required style="flex: 1;">
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                 <input type="text" name="phone" placeholder="Phone Number" required>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                 <select name="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem;">Profile Image (Optional)</label>
+                <input type="file" name="profile_image" accept="image/*">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+        </form>
+        
+        <div style="margin-top: 24px; text-align: center; font-size: 0.9rem;">
+            Already have an account? <a href="{% url 'login' %}" style="text-decoration: none; color: var(--md-sys-color-primary);">Login here</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

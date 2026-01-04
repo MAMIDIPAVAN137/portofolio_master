@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Testimonials{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+    
+    <h1 style="font-size: 2rem; margin-bottom: 24px;">Testimonials</h1>
+    
+    {% if feedbacks %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+        {% for fb in feedbacks %}
+        <div class="card" style="display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                {% if fb.image %}
+                    <img src="{{ fb.image.url }}" alt="{{ fb.name }}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                {% else %}
+                    <span class="material-icons-outlined" style="font-size: 48px; color: var(--md-sys-color-on-surface-variant);">account_circle</span>
+                {% endif %}
+                <div>
+                    <h3 style="margin: 0; font-size: 1.1rem;">{{ fb.name }}</h3>
+                    <div style="color: #fbbc04; display: flex; align-items: center; gap: 4px;">
+                        <span class="material-icons-outlined" style="font-size: 16px;">star</span> {{ fb.rating }}/5
+                    </div>
+                </div>
+            </div>
+            
+            <p style="font-style: italic; color: var(--md-sys-color-on-surface-variant); flex-grow: 1; margin-bottom: 24px;">
+                "{{ fb.comment }}"
+            </p>
+            
+            <form method="POST" style="display: flex; gap: 12px; margin-top: auto;">
+                {% csrf_token %}
+                <input type="hidden" name="approve_id" value="{{ fb.id }}">
+                
+                <button type="submit" name="action" value="approve" class="btn btn-primary" style="flex: 1;">
+                     <span class="material-icons-outlined" style="font-size: 18px; margin-right: 8px;">check_circle</span> Approve
+                </button>
+                
+                <button type="submit" name="action" value="delete" class="btn btn-outlined" style="flex: 1; color: #b3261e; border-color: #b3261e;" onclick="return confirm('Delete this testimonial?')">
+                     <span class="material-icons-outlined" style="font-size: 18px; margin-right: 8px;">delete</span> Delete
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 40px; color: var(--md-sys-color-on-surface-variant);">
+        <span class="material-icons-outlined" style="font-size: 48px; margin-bottom: 16px;">reviews</span>
+        <p>No testimonials available to manage.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

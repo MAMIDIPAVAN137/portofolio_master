@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 40px;">
+    
+    <div class="card" style="padding: 0; overflow: hidden; max-width: 900px; margin: 0 auto;">
+        
+        <!-- MEDIA -->
+        <div style="width: 100%; background-color: #000; display: flex; align-items: center; justify-content: center; min-height: 400px;">
+             {% if project.project_type == 'Video' %}
+                <video src="{{ project.file.url }}" controls style="width: 100%; max-height: 600px;"></video>
+             {% elif project.project_type == '3D' %}
+                <iframe src="{{ project.live_url }}" frameborder="0" width="100%" height="500px"></iframe>
+             {% else %}
+                <img src="{{ project.image.url }}" alt="{{ project.title }}" style="width: 100%; height: auto; max-height: 600px; object-fit: contain;">
+             {% endif %}
+        </div>
+        
+        <!-- CONTENT -->
+        <div style="padding: 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px;">
+                <h1 style="font-size: 2rem; margin: 0; margin-bottom: 8px;">{{ project.title }}</h1>
+                
+                <div style="display: flex; gap: 12px;">
+                    {% if project.live_url %}
+                        <a href="{{ project.live_url }}" target="_blank" class="btn btn-primary" style="text-decoration: none;">
+                            <span class="material-icons-outlined">open_in_new</span> Visit
+                        </a>
+                    {% endif %}
+                    
+                    {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'like_project' project.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outlined" style="{% if liked %}color: #b3261e; border-color: #b3261e;{% endif %}">
+                                <span class="material-icons-outlined">{% if liked %}favorite{% else %}favorite_border{% endif %}</span> 
+                                {{ project.projectlike_set.count }}
+                            </button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-outlined" disabled>
+                            <span class="material-icons-outlined">favorite_border</span> {{ project.likes.count }}
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--md-sys-color-on-surface-variant); margin-bottom: 32px; white-space: pre-wrap;">{{ project.description }}</p>
+            
+            <!-- COMMENTS -->
+            <div style="border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 24px;">
+                <h3 style="margin-bottom: 24px;">Comments</h3>
+                
+                {% if user.is_authenticated %}
+                <form method="post" style="margin-bottom: 32px; display: flex; flex-direction: column; align-items: flex-end;">
+                    {% csrf_token %}
+                    <textarea name="comment" rows="3" placeholder="Leave a comment..." style="width: 100%; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; padding: 12px; background: transparent; color: var(--md-sys-color-on-surface); margin-bottom: 12px;"></textarea>
+                    <button type="submit" class="btn btn-tonal">Post Comment</button>
+                </form>
+                {% else %}
+                <p style="margin-bottom: 24px;">Please <a href="{% url 'login' %}" style="color: var(--md-sys-color-primary);">login</a> to leave a comment.</p>
+                {% endif %}
+                
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for comment in comments %}
+                    <div style="background-color: var(--md-sys-color-surface-variant); padding: 16px; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong style="font-size: 0.95rem;">{{ comment.user.get_full_name|default:comment.user.username }}</strong>
+                            <small style="color: var(--md-sys-color-on-surface-variant);">{{ comment.created_at|date:"d M, Y" }}</small>
+                        </div>
+                        <p style="margin: 0; font-size: 1rem;">{{ comment.comment }}</p>
+                    </div>
+                    {% empty %}
+                        <p style="color: var(--md-sys-color-on-surface-variant);">No comments yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+</div>
+{% endblock %}

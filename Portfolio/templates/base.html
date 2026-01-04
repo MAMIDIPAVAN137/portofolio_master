@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Portfolio{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="{% static 'css/google_theme.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="icon-btn" id="mobileMenuBtn">
+            <span class="material-icons-outlined">menu</span>
+        </button>
+        <span style="font-weight: bold; font-size: 1.2rem;">Portfolio</span>
+    </div>
+    
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <nav class="app-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                <span class="material-icons-outlined">menu</span>
+            </button>
+            <span class="nav-text" style="margin-left: 12px; font-weight:bold; font-size: 1.25rem;">Portfolio</span>
+        </div>
+        
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="{% url 'home' %}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                    <span class="material-icons-outlined nav-icon">home</span>
+                    <span class="nav-text">Home</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'about' %}" class="nav-link {% if 'about' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+                    <span class="material-icons-outlined nav-icon">person</span>
+                    <span class="nav-text">About</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'projects' %}" class="nav-link {% if 'projects' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+                    <span class="material-icons-outlined nav-icon">work</span>
+                    <span class="nav-text">Projects</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'gallery' %}" class="nav-link {% if 'gallery' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+                    <span class="material-icons-outlined nav-icon">collections</span>
+                    <span class="nav-text">Gallery</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'contact' %}" class="nav-link {% if 'contact' in request.path and 'dashboard' not in request.path %}active{% endif %}">
+                    <span class="material-icons-outlined nav-icon">mail</span>
+                    <span class="nav-text">Contact</span>
+                </a>
+            </li>
+
+            <hr style="border:0; border-top:1px solid var(--md-sys-color-outline); opacity:0.2; margin: 8px 16px;">
+
+            {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                <li class="nav-item">
+                    <div style="padding: 0 16px; margin: 8px 0; font-size: 11px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); text-transform: uppercase; letter-spacing: 0.5px;">
+                        Manage
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard' %}" class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">dashboard</span>
+                        <span class="nav-text">Overview</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_home' %}" class="nav-link {% if 'dashboard/home' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">settings</span>
+                        <span class="nav-text">Site Settings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_about' %}" class="nav-link {% if 'dashboard/about' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">info</span>
+                        <span class="nav-text">Edit About</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_projects' %}" class="nav-link {% if 'dashboard/projects' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">featured_play_list</span>
+                        <span class="nav-text">Edit Projects</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_gallery' %}" class="nav-link {% if 'dashboard/gallery' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">photo_library</span>
+                        <span class="nav-text">Edit Gallery</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_contact' %}" class="nav-link {% if 'dashboard/contact' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">mark_email_unread</span>
+                        <span class="nav-text">Messages</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard_users' %}" class="nav-link {% if 'dashboard/users' in request.path %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">group</span>
+                        <span class="nav-text">Users</span>
+                    </a>
+                </li>
+                <hr style="border:0; border-top:1px solid var(--md-sys-color-outline); opacity:0.2; margin: 8px 16px;">
+                {% endif %}
+                
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link {% if request.path == '/profile/' %}active{% endif %}">
+                        <span class="material-icons-outlined nav-icon">account_circle</span>
+                        <span class="nav-text">Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <form action="{% url 'logout' %}" method="post" id="logout-form">
+                        {% csrf_token %}
+                        <a href="#" onclick="document.getElementById('logout-form').submit();" class="nav-link">
+                            <span class="material-icons-outlined nav-icon">logout</span>
+                            <span class="nav-text">Logout</span>
+                        </a>
+                    </form>
+                </li>
+            {% else %}
+                <!-- Private: Login/Register hidden from sidebar as per request -->
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% if messages %}
+            <div style="margin-bottom: 24px;">
+                {% for message in messages %}
+                    <div class="card" style="padding: 12px; border-left: 4px solid var(--md-sys-color-primary); background: var(--md-sys-color-surface);">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const overlay = document.getElementById('sidebarOverlay');
+        
+        // Desktop Toggle
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('expanded');
+        });
+
+        // Mobile Open
+        if(mobileBtn){
+            mobileBtn.addEventListener('click', () => {
+                sidebar.classList.add('mobile-open');
+                overlay.classList.add('active');
+            });
+        }
+
+        // Mobile Close (Overlay Click)
+        if(overlay){
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            });
+        }
+    </script>
+</body>
+</html>

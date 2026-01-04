@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms and Conditions{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px;">
+    <div class="card">
+        <h1 style="font-family: 'Google Sans', sans-serif; margin-bottom: 24px;">Terms and Conditions</h1>
+        
+        <p>Welcome to our portfolio website. By using this website, you agree to comply with and be bound by the following terms and conditions of use.</p>
+        
+        <h2 style="font-size: 1.25rem; margin-top: 24px;">1. Usage of Content</h2>
+        <p>The content of the pages of this website is for your general information and use only. It is subject to change without notice.</p>
+        
+        <h2 style="font-size: 1.25rem; margin-top: 24px;">2. Intellectual Property</h2>
+        <p>This website contains material which is owned by or licensed to us. This material includes, but is not limited to, the design, layout, look, appearance and graphics.</p>
+        
+        <h2 style="font-size: 1.25rem; margin-top: 24px;">3. User Conduct</h2>
+        <p>You agree not to use this website for any unlawful purpose or any purpose prohibited under this clause. You agree not to use this website in any way that could damage the website, the services, or the general business of the owner.</p>
+        
+        <div style="margin-top: 40px; text-align: right;">
+            <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Project{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; max-width: 800px;">
+    
+    <div class="card">
+        <h2 style="margin-bottom: 24px;">Edit Project</h2>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <label style="display: block; margin-bottom: 16px;">
+                Title
+                <input type="text" name="title" value="{{ project.title }}" required>
+            </label>
+            
+            <label style="display: block; margin-bottom: 16px;">
+                Category
+                 <select name="category" required>
+                    <option value="video" {% if project.category == 'video' %}selected{% endif %}>Video</option>
+                    <option value="image" {% if project.category == 'image' %}selected{% endif %}>Image</option>
+                    <option value="3d" {% if project.category == '3d' %}selected{% endif %}>3D Model</option>
+                    <option value="website" {% if project.category == 'website' %}selected{% endif %}>Website</option>
+                </select>
+            </label>
+            
+            <label style="display: block; margin-bottom: 16px;">
+                Description
+                <textarea name="description" rows="5" required>{{ project.description }}</textarea>
+            </label>
+            
+            <label style="display: block; margin-bottom: 16px;">
+                Live Link
+                <input type="url" name="live_link" value="{{ project.live_link|default:'' }}">
+            </label>
+            
+            <div style="margin-bottom: 16px;">
+                <strong>Current Image:</strong><br>
+                <img src="{{ project.image.url }}" style="height: 100px; margin: 8px 0; border-radius: 8px;">
+                <label style="display: block;">
+                    Change Image
+                    <input type="file" name="image" accept="image/*">
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                <strong>Video/File:</strong>
+                {% if project.video %}
+                    <p style="font-size: 0.9em;">Current Video: {{ project.video.name }}</p>
+                {% endif %}
+                <label style="display: block;">
+                    Change Video
+                    <input type="file" name="video" accept="video/*">
+                </label>
+                
+                 <label style="display: block; margin-top: 16px;">
+                    Change Project File
+                    <input type="file" name="project_file">
+                </label>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 16px;">
+                <a href="{% url 'dashboard_projects' %}" class="btn btn-outlined">Cancel</a>
+                <button type="submit" class="btn btn-primary">Update Project</button>
+            </div>
+            
+        </form>
+    </div>
+
+</div>
+{% endblock %}

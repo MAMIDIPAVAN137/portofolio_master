@@ -1,0 +1,438 @@
+/* ========== BASE STYLES ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  transition: 0.3s ease;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ========== THEMES ========== */
+body.light {
+  background: linear-gradient(to top, #e1daff, #54D0Fd);
+}
+
+body.dark {
+  background: linear-gradient(to top, #0704ab, #7f72fe);
+}
+
+/* ========== GLASS EFFECT ========== */
+.glass-nav, .glass-footer, .hire-btn, .login-btn, main {
+  width: 80%;
+  margin: auto;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  border-radius: 20px;
+  padding: 15px 25px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ========== NAVBAR ========== */
+.glass-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-center {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.nav-center li {
+  position: relative;
+}
+
+.nav-center li .tooltip {
+  display: none;
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000000cc;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.nav-center li:hover .tooltip {
+  display: block;
+}
+
+.nav-right {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+/* ========== FOOTER ========== */
+.glass-footer {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.footer-top a {
+  text-decoration: none;
+  color: #fff;
+  margin: 0 10px;
+}
+
+.footer-logo {
+  margin: 10px 0;
+}
+
+.social-icons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 10px 0;
+}
+
+.social-icons a {
+  color: white;
+  font-size: 20px;
+  position: relative;
+}
+
+.social-icons a:hover::after {
+  content: attr(title);
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000000aa;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ========== BUTTONS ========== */
+.hire-btn, .login-btn {
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  color: white;
+  font-weight: 600;
+  border-radius: 10px;
+  background: linear-gradient(to top, #e1daff, #54D0Fd);
+  transition: 0.3s ease;
+}
+
+body.dark .hire-btn, 
+body.dark .login-btn {
+  background: linear-gradient(to top, #0704ab, #7f72fe);
+}
+
+.hire-btn:hover, .login-btn:hover {
+  filter: brightness(1.2);
+}
+
+/* ========== MEDIA QUERIES ========== */
+@media (max-width: 768px) {
+  .glass-nav, .glass-footer, main {
+    width: 90%;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .nav-center {
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .nav-right {
+    margin-top: 10px;
+  }
+}
+
+/* 🔘 TOGGLE BUTTON CIRCLE PADDING */
+#themeToggle {
+  padding: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 18px;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+/* 🌀 ICON HOVER EFFECT FOR TOGGLE */
+#themeToggle:hover {
+  transform: scale(1.1) rotate(15deg);
+  box-shadow: 0 0 8px #fff;
+}
+
+/* 📌 ICON GAP IN NAVBAR */
+.nav-center li a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  font-size: 18px;
+  color: white;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+/* ✨ NAV ICON FLOW EFFECT */
+.nav-center li a:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 🔍 MAKE ICONS SPACED NICELY */
+.nav-center {
+  gap: 25px;
+}
+
+/* 🎯 ICON SPACING ON MOBILE TOO */
+@media (max-width: 768px) {
+  .nav-center {
+    gap: 18px;
+  }
+}
+
+/* 🎨 BACKGROUND CIRCLES */
+.bg-circles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.bg-circles .circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  filter: blur(12px);
+  animation: floatCircle 20s infinite linear;
+}
+
+/* 🎈 CIRCLE SIZE & POSITION */
+.circle1 {
+  width: 80px;
+  height: 80px;
+  top: 10%;
+  left: 15%;
+}
+
+.circle2 {
+  width: 120px;
+  height: 120px;
+  top: 50%;
+  left: 10%;
+}
+
+.circle3 {
+  width: 60px;
+  height: 60px;
+  top: 20%;
+  left: 75%;
+}
+
+.circle4 {
+  width: 100px;
+  height: 100px;
+  top: 70%;
+  left: 60%;
+}
+
+.circle5 {
+  width: 40px;
+  height: 40px;
+  top: 80%;
+  left: 20%;
+}
+
+.circle6 {
+  width: 150px;
+  height: 150px;
+  top: 35%;
+  left: 50%;
+}
+
+.circle7 {
+  width: 30px;
+  height: 30px;
+  top: 60%;
+  left: 80%;
+}
+
+/* 🌀 FLOAT ANIMATION */
+@keyframes floatCircle {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg);
+  }
+}
+
+/* 🌙 HIDE CIRCLES IN DARK MODE */
+body.dark .bg-circles {
+  display: none;
+}
+
+/* ✅ FIXED SCREEN - NO SIDE SCROLL */
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* 🎨 BACKGROUND CIRCLES - FIXED NO SHAKE */
+.bg-circles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-circles .circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  filter: blur(12px);
+  animation: floatCircle 20s infinite linear;
+}
+
+/* 👆 Keep previous .circle1 to .circle7 positions here */
+body::-webkit-scrollbar {
+  width: 0px;
+}
+
+/* 🔝 NAVBAR KI PAI GAP */
+.glass-nav {
+  margin-top: 10px; /* small top margin */
+}
+
+/* 🔽 MAIN CONTENT SECTION GAP */
+main {
+  margin-top: 15px;  /* gap below navbar */
+  margin-bottom: 10px; /* gap above footer */
+}
+
+/* ✅ NAV ICON BASE STYLE */
+.nav-center li a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  padding: 10px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  color: white;
+  background: none;
+  border: none;
+}
+
+/* 🌈 ICON COLOR + SCALE ON HOVER - MATCHING THEME */
+body.light .nav-center li a:hover {
+  color: #54D0Fd;
+  transform: scale(1.25);
+}
+
+body.dark .nav-center li a:hover {
+  color: #7f72fe;
+  transform: scale(1.25);
+}
+
+/* ❌ REMOVE BACKGROUND/BORDER ON HOVER */
+.nav-center li a:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+@media (max-width: 768px) {
+  .nav-center {
+    gap: 25px; /* 📱 mobile spacing */
+  }
+}
+
+.nav-center {
+  display: flex;
+  gap: 40px; /* 💥 increased from 20px/25px */
+  list-style: none;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 📱 SOCIAL ICON CONTAINER */
+.social-icons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px; /* 💥 increased spacing */
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+/* 🌈 SOCIAL ICON STYLE */
+.social-icons a {
+  font-size: 20px;
+  color: white;
+  transition: all 0.3s ease;
+  border: none;
+  background: none;
+}
+
+/* ✨ HOVER EFFECTS - THEME COLOR + ZOOM */
+body.light .social-icons a:hover {
+  color: #54D0Fd;
+  transform: scale(1.25);
+}
+
+body.dark .social-icons a:hover {
+  color: #7f72fe;
+  transform: scale(1.25);
+}
+
+/* ❌ REMOVE BACKGROUND/BORDER ON HOVER */
+.social-icons a:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+body.light {
+  background: linear-gradient(to top, #e1daff, #54D0Fd);
+  color: #000; /* optional */
+}
+
+body.dark {
+  background: linear-gradient(to top, #0704ab, #7f72fe);
+  color: #fff; /* optional */
+}
+

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 40px;">
+    
+    <div class="card" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 40px;">
+        
+        <!-- INFO SIDE -->
+        <div style="flex: 1; min-width: 300px;">
+            <h1 style="margin-bottom: 24px;">Get in touch</h1>
+            <p style="font-size: 1.1rem; margin-bottom: 32px; color: var(--md-sys-color-on-surface-variant);">
+                I'd love to hear from you. Whether you have a question or just want to say hi, feel free to drop a message.
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="background: var(--md-sys-color-primary-container); padding: 12px; border-radius: 50%;">
+                         <span class="material-icons-outlined" style="color: var(--md-sys-color-on-primary-container);">location_on</span>
+                    </div>
+                    <div>
+                        <div style="font-weight: 500;">Address</div>
+                        <div style="color: var(--md-sys-color-on-surface-variant);">Vizianagaram, Andhra Pradesh</div>
+                    </div>
+                </div>
+                
+                 <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="background: var(--md-sys-color-primary-container); padding: 12px; border-radius: 50%;">
+                         <span class="material-icons-outlined" style="color: var(--md-sys-color-on-primary-container);">email</span>
+                    </div>
+                    <div>
+                        <div style="font-weight: 500;">Email</div>
+                        <div style="color: var(--md-sys-color-on-surface-variant);">pavanmamidi1432@gmail.com</div>
+                    </div>
+                </div>
+                
+                 <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="background: var(--md-sys-color-primary-container); padding: 12px; border-radius: 50%;">
+                         <span class="material-icons-outlined" style="color: var(--md-sys-color-on-primary-container);">phone</span>
+                    </div>
+                    <div>
+                        <div style="font-weight: 500;">Phone</div>
+                        <div style="color: var(--md-sys-color-on-surface-variant);">7799538830</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <h3 style="font-size: 1rem; margin-bottom: 16px;">Connect with me</h3>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px;">
+                    {% for link in social %}
+                        <a href="{{ link.url }}" target="_blank" class="btn btn-outlined" style="border-radius: 50px; padding: 0 16px; height: 36px;">
+                            {% if link.icon %}
+                                <img src="{{ link.icon.url }}" style="width: 18px; height: 18px; margin-right: 8px;">
+                            {% else %}
+                                <span class="material-icons-outlined" style="font-size: 18px; margin-right: 8px;">link</span>
+                            {% endif %}
+                            {{ link.platform }}
+                        </a>
+                    {% endfor %}
+                </div>
+                
+                <a href="{% url 'feedback' %}" class="btn btn-tonal" style="width: 100%; justify-content: center;">
+                    <span class="material-icons-outlined" style="margin-right: 8px;">rate_review</span> Give Feedback
+                </a>
+            </div>
+        </div>
+        
+        <!-- FORM SIDE -->
+        <div style="flex: 1; min-width: 300px; background-color: var(--md-sys-color-background); padding: 24px; border-radius: 16px;">
+            <h2 style="margin-bottom: 24px;">Send Message</h2>
+            
+            {% if user.is_authenticated %}
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px;">Your Name</label>
+                    <input type="text" name="name" required placeholder="John Doe" value="{{ user.get_full_name|default:user.username }}">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px;">Email Address</label>
+                    <input type="email" name="email" required placeholder="john@example.com" value="{{ user.email }}">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                     <label style="display: block; margin-bottom: 8px;">Phone Number</label>
+                    <input type="text" name="phone" required placeholder="+91 0000000000" value="{{ user.customprofile.phone }}">
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                     <label style="display: block; margin-bottom: 8px;">Subject</label>
+                    <input type="text" name="subject" required placeholder="Project Inquiry">
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                     <label style="display: block; margin-bottom: 8px;">Message</label>
+                     <textarea name="message" rows="5" required placeholder="How can I help you?"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span class="material-icons-outlined">send</span> Send Message
+                </button>
+            </form>
+            {% else %}
+            <div style="text-align: center; padding: 40px 0;">
+                <span class="material-icons-outlined" style="font-size: 48px; color: var(--md-sys-color-primary); margin-bottom: 16px;">lock</span>
+                <p style="margin-bottom: 24px; color: var(--md-sys-color-on-surface-variant);">Please login or register to send a message.</p>
+                <div style="display: flex; gap: 16px; justify-content: center;">
+                    <a href="{% url 'login' %}?next={% url 'contact' %}" class="btn btn-primary" style="flex: 1;">Login</a>
+                    <a href="{% url 'register' %}?next={% url 'contact' %}" class="btn btn-outlined" style="flex: 1;">Register</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+    </div>
+
+</div>
+{% endblock %}

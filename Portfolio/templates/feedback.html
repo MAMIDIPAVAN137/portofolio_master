@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Feedback{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 40px; min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    
+    <div class="card" style="width: 100%; max-width: 500px; padding: 32px; text-align: center;">
+        <h1 style="margin-bottom: 16px;">Share Feedback</h1>
+        <p style="color: var(--md-sys-color-on-surface-variant); margin-bottom: 32px;">We value your opinion.</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <!-- Assuming form styling can be inherited or is simple text area/inputs -->
+             <div style="text-align: left; margin-bottom: 16px;">
+                 {{ form.as_p }}
+             </div>
+             
+             <button type="submit" class="btn btn-primary" style="width: 100%;">
+                 <span class="material-icons-outlined">send</span> Submit Feedback
+             </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Style overrides for django form output if needed -->
+<style>
+    form p {
+        margin-bottom: 16px;
+    }
+    form label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--md-sys-color-on-surface);
+        font-weight: 500;
+    }
+    form input, form textarea, form select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="font-size: 2rem; margin: 0;">Users List</h1>
+        <a href="{% url 'export_users_excel' %}" class="btn btn-primary">
+            <span class="material-icons-outlined">download</span> Export Excel
+        </a>
+    </div>
+
+    <!-- FILTER -->
+    <div class="card" style="padding: 16px; margin-bottom: 24px;">
+        <form method="GET" style="display: flex; gap: 16px; width: 100%;">
+             <div style="flex-grow: 1; position: relative;">
+                <span class="material-icons-outlined" style="position: absolute; left: 12px; top: 12px; color: var(--md-sys-color-on-surface-variant);">search</span>
+                <input type="text" name="search" value="{{ request.GET.search }}" 
+                       placeholder="Search by username, email..." 
+                       style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface);">
+             </div>
+             <button class="btn btn-tonal">Search</button>
+        </form>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant);">
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Username</th>
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Email</th>
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Full Name</th>
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Gender</th>
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Phone</th>
+                        <th style="padding: 16px; text-align: left; font-weight: 500;">Joined On</th>
+                        <th style="padding: 16px; text-align: center; font-weight: 500;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr style="border-bottom: 1px solid var(--md-sys-color-outline-variant);">
+                        <td style="padding: 16px;">
+                            <div style="font-weight: 500;">{{ user.username }}</div>
+                        </td>
+                        <td style="padding: 16px;">{{ user.email }}</td>
+                        <td style="padding: 16px;">{{ user.get_full_name }}</td>
+                        <td style="padding: 16px;">{{ user.customprofile.gender }}</td>
+                        <td style="padding: 16px;">{{ user.customprofile.phone }}</td>
+                        <td style="padding: 16px;">{{ user.date_joined|date:"d M Y" }}</td>
+                        <td style="padding: 16px; text-align: center;">
+                            <form method="POST" action="{% url 'delete_user' user.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e; width: 32px; height: 32px; padding: 0; min-width: auto; justify-content: center;" onclick="return confirm('Delete {{ user.username }}?')">
+                                    <span class="material-icons-outlined" style="font-size: 18px;">delete</span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="padding: 32px; text-align: center; color: var(--md-sys-color-on-surface-variant);">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

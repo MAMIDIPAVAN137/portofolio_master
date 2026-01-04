@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Me{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+
+    <!-- HERO SECTION -->
+    <div class="card" style="display: flex; flex-direction: column; overflow: hidden; padding: 0;">
+        {% if about.background_image %}
+            <div style="height: 200px; width: 100%; background-image: url('{{ about.background_image.url }}'); background-size: cover; background-position: center;"></div>
+        {% else %}
+             <div style="height: 200px; width: 100%; background-color: var(--md-sys-color-primary-container);"></div>
+        {% endif %}
+        
+        <div style="padding: 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin-top: -60px;">
+            <img src="{{ about.image.url }}" alt="Profile" style="width: 160px; height: 160px; border-radius: 50%; border: 4px solid var(--md-sys-color-surface); box-shadow: var(--md-sys-shadow-1); background-color: white;">
+            
+            <div style="margin-top: 60px; flex: 1; min-width: 300px;">
+                <h1 style="font-size: 2.5rem; margin: 0 0 16px 0;">About Me</h1>
+                <p style="font-size: 1.1rem; line-height: 1.6; color: var(--md-sys-color-on-surface);">{{ about.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKILLS -->
+    <!-- Technical Skills -->
+    <h3 style="margin: 40px 0 16px 0;">Technical Skills</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {% for skill in skills %}
+        {% if skill.category == 'Technical' or not skill.category %}
+        <div class="card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: 500;">{{ skill.name }}</span>
+                <span>{{ skill.percentage }}%</span>
+            </div>
+            <div style="background-color: var(--md-sys-color-surface-variant); height: 8px; border-radius: 4px; overflow: hidden;">
+                <div style="background-color: var(--md-sys-color-primary); width: {{ skill.percentage }}%; height: 100%;"></div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Professional Skills -->
+    <h3 style="margin: 40px 0 16px 0;">Professional Skills</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {% for skill in skills %}
+        {% if skill.category == 'Professional' %}
+        <div class="card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: 500;">{{ skill.name }}</span>
+                <span>{{ skill.percentage }}%</span>
+            </div>
+            <div style="background-color: var(--md-sys-color-surface-variant); height: 8px; border-radius: 4px; overflow: hidden;">
+                <div style="background-color: var(--md-sys-color-secondary); width: {{ skill.percentage }}%; height: 100%;"></div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+
+
+    <!-- CERTIFICATES -->
+    <h2 style="margin: 40px 0 24px 0; text-align: center;">Certificates</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; align-items: start;">
+        {% for cert in certificates %}
+        <div class="card" id="cert-{{ cert.id }}" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            
+            <!-- Media Display -->
+            <div style="background-color: #f1f3f4; width: 100%; aspect-ratio: 4/3; overflow: hidden; position: relative;">
+                {% if cert.file.url|slice:"-4:" == ".pdf" %}
+                    <object data="{{ cert.file.url }}" type="application/pdf" width="100%" height="100%" style="display: block;">
+                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--md-sys-color-on-surface-variant);">
+                             <span class="material-icons-outlined" style="font-size: 48px;">picture_as_pdf</span>
+                             <p style="margin: 8px 0;">Preview Unavailable</p>
+                             <a href="{{ cert.file.url }}" target="_blank" class="btn btn-outlined">Download PDF</a>
+                         </div>
+                    </object>
+                {% elif cert.file %}
+                     <img src="{{ cert.file.url }}" alt="{{ cert.title }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                {% endif %}
+            </div>
+
+            <!-- Content -->
+            <div style="padding: 16px;">
+                <h3 style="font-size: 1.25rem; margin: 0 0 8px 0; font-weight: 500;">{{ cert.title }}</h3>
+                <small style="color: var(--md-sys-color-on-surface-variant); display: block; margin-bottom: 16px;">{{ cert.tech_used }}</small>
+                
+                <!-- Actions -->
+                <div style="display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 12px;">
+                    <!-- Like -->
+                    <a href="{% url 'like_certificate' cert.id %}" style="text-decoration: none; display: flex; align-items: center; gap: 6px; color: {% if cert.is_liked %}#e91e63{% else %}inherit{% endif %};">
+                        <span class="material-icons-outlined">{% if cert.is_liked %}favorite{% else %}favorite_border{% endif %}</span>
+                        <span>{{ cert.likes_count }}</span>
+                    </a>
+
+                    <!-- Comment Toggle -->
+                    <button onclick="toggleComments('comments-{{ cert.id }}')" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; color: inherit; font-family: inherit; font-size: 1rem;">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Comments</span>
+                    </button>
+                    
+                     <a href="{{ cert.file.url }}" target="_blank" style="margin-left: auto; color: var(--md-sys-color-primary); text-decoration: none; font-size: 0.9rem; font-weight: 500;">FULL VIEW</a>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div id="comments-{{ cert.id }}" style="display: none; background-color: var(--md-sys-color-surface-variant); padding: 16px;">
+                {% if user.is_authenticated %}
+                <form action="{% url 'comment_certificate' cert.id %}" method="POST" style="display: flex; gap: 8px; margin-bottom: 16px;">
+                    {% csrf_token %}
+                    <input type="text" name="comment" placeholder="Add a comment..." required style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid var(--md-sys-color-outline);">
+                    <button type="submit" class="btn btn-primary" style="min-width: auto; padding: 0 16px;">Post</button>
+                </form>
+                {% else %}
+                <p style="font-size: 0.9rem; margin-bottom: 16px;"><a href="{% url 'login' %}?next={{ request.path }}">Login</a> to comment.</p>
+                {% endif %}
+
+                <div style="max-height: 200px; overflow-y: auto;">
+                    {% for comment in cert.comments_list %}
+                    <div style="margin-bottom: 12px; font-size: 0.9rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <strong style="display: block; color: var(--md-sys-color-on-surface);">{{ comment.user.username }}</strong>
+                            {% if request.user == comment.user or request.user.is_superuser %}
+                            <div style="display: flex; gap: 8px;">
+                                <button onclick="toggleEdit('edit-comment-{{ comment.id }}', 'view-comment-{{ comment.id }}')" style="background: none; border: none; cursor: pointer; color: var(--md-sys-color-primary); font-size: 0.8rem;">Edit</button>
+                                <a href="{% url 'delete_certificate_comment' comment.id %}" onclick="return confirm('Delete this comment?')" style="color: #b3261e; text-decoration: none; font-size: 0.8rem;">Delete</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div id="view-comment-{{ comment.id }}">
+                            <span style="color: var(--md-sys-color-on-surface-variant);">{{ comment.comment }}</span>
+                        </div>
+
+                        {% if request.user == comment.user or request.user.is_superuser %}
+                        <form id="edit-comment-{{ comment.id }}" action="{% url 'edit_certificate_comment' comment.id %}" method="POST" style="display: none; margin-top: 8px;">
+                            {% csrf_token %}
+                            <input type="text" name="comment" value="{{ comment.comment }}" required style="width: 100%; padding: 4px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; margin-bottom: 4px;">
+                            <button type="submit" class="btn btn-primary" style="padding: 2px 8px; font-size: 0.8rem;">Save</button>
+                            <button type="button" onclick="toggleEdit('edit-comment-{{ comment.id }}', 'view-comment-{{ comment.id }}')" class="btn btn-outlined" style="padding: 2px 8px; font-size: 0.8rem;">Cancel</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div style="color: var(--md-sys-color-on-surface-variant); font-size: 0.85rem; padding: 8px 0;">No comments yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+    function toggleComments(id) {
+        var x = document.getElementById(id);
+        if (x.style.display === "none") {
+            x.style.display = "block";
+        } else {
+            x.style.display = "none";
+        }
+    }
+    
+    function toggleEdit(editId, viewId) {
+        var edit = document.getElementById(editId);
+        var view = document.getElementById(viewId);
+        if (edit.style.display === "none") {
+            edit.style.display = "block";
+            view.style.display = "none";
+        } else {
+            edit.style.display = "none";
+            view.style.display = "block";
+        }
+    }
+    </script>
+
+    <!-- INTERNSHIPS -->
+    <h2 style="margin: 40px 0 24px 0; text-align: center;">Internships</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; align-items: start;">
+        {% for i in internships %}
+        <div class="card">
+            <h3 style="margin: 0 0 4px 0;">{{ i.organization }}</h3>
+            <div style="color: var(--md-sys-color-primary); font-weight: 500; margin-bottom: 8px;">{{ i.role }}</div>
+            <p style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem; margin-bottom: 12px;">
+                {{ i.start_date }} — {% if i.still_continuing %}Present{% else %}{{ i.end_date }}{% endif %}
+            </p>
+            {% if i.proof %}
+                <a href="{{ i.proof.url }}" target="_blank" class="btn btn-outlined">View Proof</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- OTHER CONTENT -->
+    {% if other_contents %}
+    <h2 style="margin: 40px 0 24px 0; text-align: center;">More Info</h2>
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        {% for item in other_contents %}
+        <div class="card">
+             <h3 style="margin: 0; margin-bottom: 8px;">{{ item.title }}</h3>
+             {% if item.subtitle %}
+                <small style="color: var(--md-sys-color-on-surface-variant); display: block; margin-bottom: 16px;">{{ item.subtitle }}</small>
+             {% endif %}
+             
+             {% if item.display_type == 'table' %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 500px;">
+                        <thead>
+                            <tr style="background-color: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant);">
+                                {% for col in item.get_columns %}
+                                    <th style="padding: 12px; text-align: left; font-weight: 500;">{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in item.get_rows %}
+                            <tr style="border-bottom: 1px solid var(--md-sys-color-outline-variant);">
+                                {% for cell in row %}
+                                    <td style="padding: 12px; color: var(--md-sys-color-on-surface);">{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                 {% if item.image %}
+                    <img src="{{ item.image.url }}" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;">
+                 {% endif %}
+                 <pre style="white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.6; color: var(--md-sys-color-on-surface); background: transparent; border: none; padding: 0;">{{ item.content }}</pre>
+            {% endif %}
+
+             {% if item.file %}
+                <div style="margin-top: 16px;">
+                    <a href="{{ item.file.url }}" target="_blank" class="btn btn-outlined">Download Attached File</a>
+                </div>
+             {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

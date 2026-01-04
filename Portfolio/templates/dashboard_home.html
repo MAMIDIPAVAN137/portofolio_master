@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Site Settings{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+
+    <h1 style="font-size: 2rem; margin-bottom: 24px;">Site Settings</h1>
+
+    <!-- GRID LAYOUT -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        
+        <!-- 1. HERO SECTION -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                <h2 style="font-size: 1.25rem; margin: 0;">Hero Section</h2>
+                <div style="display: flex; gap: 8px;">
+                     <button class="btn btn-primary" onclick="openModal('heroModal')">Update</button>
+                     <form method="POST" style="margin:0;">
+                         {% csrf_token %}
+                         <input type="hidden" name="delete_hero" value="true">
+                         <button class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e;" onclick="return confirm('Delete Hero Section content?')">Delete</button>
+                     </form>
+                </div>
+            </div>
+            {% if hero %}
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <img src="{{ hero.hero_image.url }}" style="width: 80px; height: 80px; border-radius: 8px; object-fit: cover;">
+                    <div>
+                        <div style="font-weight: 500;">{{ hero.title }}</div>
+                        <div style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem;">{{ hero.name }}</div>
+                    </div>
+                </div>
+            {% else %}
+            <p style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem;">
+                Customize the main landing section, including title, your name, resume, and banner image.
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- 2. MINI ABOUT -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                <h2 style="font-size: 1.25rem; margin: 0;">Mini About</h2>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="openModal('aboutMiniModal')">Update</button>
+                    <form method="POST" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="delete_about_mini" value="true">
+                        <button class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e;" onclick="return confirm('Delete Mini About content?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+             {% if about_mini %}
+                 <div style="display: flex; gap: 16px; align-items: flex-start;">
+                    <img src="{{ about_mini.image.url }}" style="width: 80px; height: 80px; border-radius: 8px; object-fit: cover;">
+                    <div>
+                         <p style="font-size: 0.9rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">{{ about_mini.about_text }}</p>
+                    </div>
+                 </div>
+            {% else %}
+            <p style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem;">
+                Update the short "About Me" summary displayed on the home page, along with quick stats.
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- 4. TECHNOLOGIES -->
+        <div class="card" style="grid-column: 1 / -1;">
+             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 style="font-size: 1.25rem; margin: 0;">Technologies / Tools</h2>
+                <button class="btn btn-tonal" onclick="openModal('techModal')">
+                    <span class="material-icons-outlined">add</span> Add New
+                </button>
+            </div>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+                {% for tech in techs %}
+                <div style="display: flex; flex-direction: column; align-items: center; background-color: var(--md-sys-color-background); padding: 12px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline); width: 120px;">
+                    <img src="{{ tech.icon.url }}" alt="{{ tech.name }}" style="width: 48px; height: 48px; object-fit: contain; margin-bottom: 8px;">
+                    <span style="font-size: 0.875rem; font-weight: 500; text-align: center; margin-bottom: 8px;">{{ tech.name }}</span>
+                    
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn btn-outlined" style="padding: 4px; min-width: auto; height: 28px; width: 28px; justify-content: center;"
+                                onclick="openTechEdit('{{ tech.id }}', '{{ tech.name }}')">
+                             <span class="material-icons-outlined" style="font-size: 16px;">edit</span>
+                        </button>
+                        <form method="POST" style="margin: 0;">
+                             {% csrf_token %}
+                             <input type="hidden" name="tech_delete" value="true">
+                             <input type="hidden" name="tech_delete_id" value="{{ tech.id }}">
+                             <button type="submit" class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e; padding: 4px; min-width: auto; height: 28px; width: 28px; justify-content: center;" onclick="return confirm('Delete?')">
+                                <span class="material-icons-outlined" style="font-size: 16px;">delete</span>
+                             </button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="width: 100%; text-align: center; padding: 24px; color: var(--md-sys-color-on-surface-variant);">
+                    No technologies added yet.
+                </div>
+                {% endfor %}
+            </div>
+        <!-- 4. TESTIMONIALS & FEEDBACK -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2 style="font-size: 1.25rem; margin-bottom: 16px;">Testimonials & Feedback</h2>
+
+            <!-- PENDING -->
+            <div style="margin-bottom: 24px;">
+                <h3 style="font-size: 1rem; color: var(--md-sys-color-primary); margin-bottom: 12px;">Pending Reviews</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                    {% for f in pending_feedbacks %}
+                    <div style="padding: 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; background: #fff3e0;">
+                        <div style="font-weight: 500;">{{ f.name }}</div>
+                        <div style="color: #fbbc04; font-size: 0.9rem;">Rating: {{ f.rating }}/5</div>
+                        <p style="font-size: 0.9rem; margin: 8px 0;">{{ f.comment|truncatechars:100 }}</p>
+                        <div style="display: flex; gap: 8px;">
+                            <form method="POST" style="margin:0;">{% csrf_token %}<input type="hidden" name="approve_feedback" value="true"><input type="hidden" name="feedback_id" value="{{ f.id }}"><button class="btn btn-primary" style="padding: 4px 12px; font-size: 0.8rem;">Approve</button></form>
+                            <form method="POST" style="margin:0;">{% csrf_token %}<input type="hidden" name="reject_feedback" value="true"><input type="hidden" name="feedback_id" value="{{ f.id }}"><button class="btn btn-outlined" style="padding: 4px 12px; font-size: 0.8rem;">Reject</button></form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem;">No pending feedback.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- LIVE -->
+            <div style="margin-bottom: 24px; padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="font-size: 1rem; color: #2e7d32; margin: 0;">Live Testimonials ({{ approved_testimonials.count }}/10)</h3>
+                    <button class="btn btn-tonal" onclick="openModal('testimonialModal')">
+                        <span class="material-icons-outlined" style="font-size: 16px;">add</span> Add Manual
+                    </button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                    {% for f in approved_testimonials %}
+                    <div style="padding: 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                             {% if f.image %}
+                                <img src="{{ f.image.url }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                             {% else %}
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #eee;"></div>
+                             {% endif %}
+                             <div>
+                                 <div style="font-weight: 500;">{{ f.name }}</div>
+                                 <div style="color: #fbbc04; font-size: 0.9rem;">{{ f.rating }}/5 Stars</div>
+                             </div>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant);">{{ f.comment|truncatechars:100 }}</p>
+                        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+                             <button class="btn btn-outlined" style="padding: 2px 8px; font-size: 0.8rem;" onclick="openTestimonialEdit('{{ f.id }}', '{{ f.name }}', '{{ f.rating }}', '{{ f.comment|escapejs }}')">Edit</button>
+                             <form method="POST" style="margin: 0;">
+                                 {% csrf_token %}
+                                 <input type="hidden" name="delete_feedback" value="true">
+                                 <input type="hidden" name="feedback_id" value="{{ f.id }}">
+                                 <button class="btn btn-outlined" style="color: #b3261e; padding: 2px 8px; font-size: 0.8rem;" onclick="return confirm('Delete permanently?')">Delete</button>
+                             </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem;">No live testimonials.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- HISTORY -->
+            <div style="padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant);">
+                 <h3 style="font-size: 1rem; color: var(--md-sys-color-on-surface-variant); margin-bottom: 12px;">Review History (Rejected / Archived)</h3>
+                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                    {% for f in review_history %}
+                    <div style="padding: 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; opacity: 0.7; background: #f5f5f5;">
+                        <div style="font-weight: 500;">{{ f.name }} <span style="font-size: 0.8rem; font-weight: 400;">({{ f.status }})</span></div>
+                         <p style="font-size: 0.8rem;">{{ f.comment|truncatechars:60 }}</p>
+                         <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <form method="POST" style="margin:0;">{% csrf_token %}<input type="hidden" name="restore_feedback" value="true"><input type="hidden" name="feedback_id" value="{{ f.id }}"><button class="btn btn-outlined" style="padding: 2px 8px; font-size: 0.8rem;">Restore</button></form>
+                            <form method="POST" style="margin:0;">{% csrf_token %}<input type="hidden" name="delete_feedback" value="true"><input type="hidden" name="feedback_id" value="{{ f.id }}"><button class="btn btn-outlined" style="padding: 2px 8px; font-size: 0.8rem; color: #b3261e;" onclick="return confirm('Delete?')">Delete</button></form>
+                         </div>
+                    </div>
+                    {% endfor %}
+                 </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- Hero Modal -->
+<div class="modal" id="heroModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title">Update Hero Section</span>
+            <button class="close" onclick="closeModal('heroModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard_home' %}">
+            {% csrf_token %}
+            <input type="hidden" name="hero_submit" value="true">
+            
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Greeting / Title</label>
+            <input type="text" name="title" placeholder="Greeting (e.g. Hello, I am)" value="{{ hero.title }}" required style="margin-bottom: 12px; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Your Name</label>
+            <input type="text" name="name" placeholder="Full Name" value="{{ hero.name }}" required style="margin-bottom: 12px; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Banner Image (Right Side)</label>
+            <input type="file" name="hero_image" accept="image/*" required style="margin-bottom: 12px; width: 100%;">
+
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Resume File (PDF/Doc)</label>
+            <input type="file" name="resume" accept=".pdf,.docx" required style="margin-bottom: 12px; width: 100%;">
+
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">CTA Button Text</label>
+            <input type="text" name="explore_text" placeholder="e.g. View More" value="{{ hero.explore_text }}" required style="margin-bottom: 12px; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+
+            <div style="text-align: right; margin-top: 16px;">
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Mini About Modal -->
+<div class="modal" id="aboutMiniModal">
+    <div class="modal-content">
+        <div class="modal-header">
+             <span class="modal-title">Update Mini About & Stats</span>
+             <button class="close" onclick="closeModal('aboutMiniModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard_home' %}">
+            {% csrf_token %}
+            <input type="hidden" name="about_submit" value="true">
+            
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Short Bio</label>
+            <textarea name="about_text" rows="4" required placeholder="Brief introduction..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 12px;">{{ about_mini.about_text }}</textarea>
+            
+            <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Profile/About Image (Left Side)</label>
+            <input type="file" name="image" accept="image/*" required style="margin-bottom: 12px; width: 100%;">
+
+            <div style="display: flex; gap: 16px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Clients Count</label>
+                    <input type="number" name="satisfied_clients" placeholder="e.g. 5" value="{{ about_mini.satisfied_clients }}" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Projects Count</label>
+                    <input type="number" name="done_projects" placeholder="e.g. 3" value="{{ about_mini.done_projects }}" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-top: 16px;">
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Tech Add/Edit Modal -->
+<div class="modal" id="techModal">
+    <div class="modal-content">
+         <div class="modal-header">
+             <span class="modal-title" id="techModalTitle">Add Technology</span>
+             <button class="close" onclick="closeModal('techModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard_home' %}" id="techForm">
+            {% csrf_token %}
+            <input type="hidden" name="tech_submit" value="true" id="techSubmitInput">
+            <input type="hidden" name="tech_update" value="" id="techUpdateInput">
+            <input type="hidden" name="tech_id" value="" id="techIdInput">
+            
+            <input type="text" name="name" id="techName" placeholder="Technology Name" required>
+            <label style="font-size: 0.875rem; color: var(--md-sys-color-on-surface-variant); margin-top: 8px;">Icon Image</label>
+            <input type="file" name="icon" id="techIcon" accept="image/*">
+            
+            <div style="text-align: right; margin-top: 16px;">
+                <button class="btn btn-primary" id="techBtn">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Testimonial Modal -->
+<div class="modal" id="testimonialModal">
+    <div class="modal-content">
+         <div class="modal-header">
+             <span class="modal-title" id="testimonialModalTitle">Add Testimonial</span>
+             <button class="close" onclick="closeModal('testimonialModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard_home' %}" id="testimonialForm">
+            {% csrf_token %}
+            <!-- Flag for Add Mode -->
+            <input type="hidden" name="manual_testimonial_add" value="true" id="testimonialAddInput">
+            <!-- Flag for Update Mode (name will be set via JS when editing) -->
+            <input type="hidden" name="" value="true" id="testimonialUpdateInput">
+            
+            <input type="hidden" name="feedback_id" value="" id="testimonialIdInput">
+            
+            <input type="text" name="name" id="testimonialName" placeholder="Client Name" required style="margin-bottom: 8px;">
+            <textarea name="comment" id="testimonialComment" rows="3" placeholder="Comment" required style="width: 100%; margin-bottom: 8px;"></textarea>
+            <input type="number" name="rating" id="testimonialRating" placeholder="Rating (1-5)" min="1" max="5" required style="margin-bottom: 8px;">
+            
+            <label style="font-size: 0.875rem; color: var(--md-sys-color-on-surface-variant);">Profile Image</label>
+            <input type="file" name="profile_image" id="testimonialImage" accept="image/*">
+            
+            <div style="text-align: right; margin-top: 16px;">
+                <button class="btn btn-primary" id="testimonialBtn">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+        
+        // Reset forms if needed
+        if (id === 'testimonialModal') {
+             // Reset to Add mode default
+             document.getElementById('testimonialModalTitle').innerText = "Add Testimonial";
+             
+             // Enable Add Input
+             document.getElementById('testimonialAddInput').name = "manual_testimonial_add";
+             
+             // Disable Update Input
+             document.getElementById('testimonialUpdateInput').name = ""; 
+             
+             document.getElementById('testimonialIdInput').value = "";
+             document.getElementById('testimonialForm').reset();
+             document.getElementById('testimonialBtn').innerText = "Add";
+        }
+    }
+    
+    function openTechEdit(id, name) {
+        document.getElementById('techModalTitle').innerText = "Update Technology";
+        document.getElementById('techSubmitInput').name = ""; // Disable add mode
+        document.getElementById('techUpdateInput').name = "tech_update"; // Enable update mode
+        document.getElementById('techUpdateInput').value = "true";
+        document.getElementById('techIdInput').value = id;
+        document.getElementById('techName').value = name;
+        document.getElementById('techIcon').required = false;
+        document.getElementById('techBtn').innerText = "Update";
+        openModal('techModal');
+    }
+    
+    function openTestimonialEdit(id, name, rating, comment) {
+        document.getElementById('testimonialModalTitle').innerText = "Update Testimonial";
+        
+        // Switch to Update Mode
+        document.getElementById('testimonialAddInput').name = ""; // Disable Add
+        document.getElementById('testimonialUpdateInput').name = "update_feedback"; // Enable Update
+        
+        document.getElementById('testimonialIdInput').value = id;
+        
+        document.getElementById('testimonialName').value = name;
+        document.getElementById('testimonialComment').value = comment;
+        document.getElementById('testimonialRating').value = rating;
+        document.getElementById('testimonialImage').required = false;
+        
+        document.getElementById('testimonialBtn').innerText = "Update";
+        openModal('testimonialModal');
+    }
+    
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    }
+</script>
+
+{% endblock %}

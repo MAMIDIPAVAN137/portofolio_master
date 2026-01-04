@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Gallery{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px;">
+        <h1 style="font-size: 2rem; margin: 0; flex: 1;">Gallery Uploads</h1>
+    </div>
+
+    <!-- UPLOAD CARD -->
+    <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-top: 0;">Upload New Item</h3>
+        <form method="POST" enctype="multipart/form-data" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
+            {% csrf_token %}
+            <!-- Ideally assume form fields rendered manually or via loop to match style -->
+            <!-- If using {{ form.as_p }}, styling is hard. Let's assume standard fields are present based on model -->
+            
+            <div style="flex: 1; min-width: 200px;">
+                 <label style="display: block; margin-bottom: 8px;">Title</label>
+                 <input type="text" name="title" required placeholder="Image Title" style="width: 100%; border: 1px solid var(--md-sys-color-outline); padding: 10px; border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface);">
+            </div>
+            
+            <div style="flex: 1; min-width: 200px;">
+                 <label style="display: block; margin-bottom: 8px;">File (Image/Video)</label>
+                 <input type="file" name="file" required style="width: 100%; padding: 10px; background: var(--md-sys-color-surface-variant); border-radius: 4px;">
+            </div>
+             
+             <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; margin-bottom: 8px;">Description</label>
+                <input type="text" name="description" placeholder="Optional description" style="width: 100%; border: 1px solid var(--md-sys-color-outline); padding: 10px; border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface);">
+             </div>
+             
+             <button type="submit" class="btn btn-primary" style="height: 42px;">Upload</button>
+        </form>
+    </div>
+    
+    <!-- GALLERY GRID -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+        {% for item in items %}
+        <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="height: 140px; background-color: #000; display: flex; align-items: center; justify-content: center;">
+                 {% if item.media_type == 'video' %}
+                    <span class="material-icons-outlined" style="color: white; font-size: 32px;">play_circle</span>
+                    <video src="{{ item.file.url }}" style="height: 100%; width: 100%; object-fit: cover; opacity: 0.6; display: none;"></video>
+                 {% else %}
+                    <img src="{{ item.file.url }}" alt="{{ item.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                 {% endif %}
+            </div>
+            
+            <div style="padding: 12px; flex-grow: 1;">
+                <h4 style="margin: 0 0 4px 0; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ item.title }}</h4>
+                <!-- <small style="color: var(--md-sys-color-on-surface-variant);">{{ item.media_type }}</small> -->
+            </div>
+            
+            <div style="padding: 8px 12px 12px 12px; margin-top: auto;">
+                <form method="POST" action="{% url 'delete_item' item.pk %}" style="width: 100%;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outlined" style="width: 100%; color: #b3261e; border-color: #b3261e; justify-content: center;" onclick="return confirm('Delete this item?')">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--md-sys-color-on-surface-variant);">
+            No items in gallery.
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

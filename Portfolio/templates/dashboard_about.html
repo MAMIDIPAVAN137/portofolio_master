@@ -1,0 +1,683 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage About Me{% endblock %}
+
+{% block content %}
+<style>
+    .modal-content {
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+</style>
+<div class="container" style="padding-top: 24px; padding-bottom: 40px;">
+
+    <h1 style="font-size: 2rem; margin-bottom: 24px;">Manage About Section</h1>
+
+    <!-- 1. MAIN ABOUT SECTION -->
+    <!-- 1. MAIN ABOUT SECTION -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+            <h2 style="font-size: 1.5rem; margin: 0;">Main Profile</h2>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-primary" onclick="openModal('aboutFullModal')">
+                    <span class="material-icons-outlined">edit</span> Update
+                </button>
+                <form method="POST" action="{% url 'delete_about_full' %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e;" onclick="return confirm('Delete Main Profile content?')">
+                        <span class="material-icons-outlined">delete</span> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        {% if about %}
+            <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                 <img src="{{ about.image.url }}" alt="Profile" style="width: 150px; height: 150px; border-radius: 12px; object-fit: cover;">
+                 <div style="flex: 1;">
+                     {% if about.background_image %}
+                        <div style="font-size: 0.9rem; color: #2e7d32; margin-bottom: 8px; font-weight: 500;">✓ Banner Image Active</div>
+                     {% else %}
+                        <div style="font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant); margin-bottom: 8px;">No Banner Image Uploaded</div>
+                     {% endif %}
+
+                     <h3 style="margin-top: 0; font-size: 1.1rem; margin-bottom: 4px;">About Description</h3>
+                     <p style="white-space: pre-wrap; font-size: 0.95rem; color: var(--md-sys-color-on-surface);">{{ about.description }}</p>
+                 </div>
+            </div>
+            {% if about.background_image %}
+                <div style="margin-top: 16px; border-top: 1px solid var(--md-sys-color-surface-variant); padding-top: 12px;">
+                    <strong style="font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant);">Current Banner Preview:</strong><br>
+                    <img src="{{ about.background_image.url }}" style="max-height: 120px; width: 100%; object-fit: cover; border-radius: 8px; margin-top: 8px;">
+                </div>
+            {% endif %}
+        {% else %}
+            <p style="color: var(--md-sys-color-on-surface-variant);">No profile information added yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- 2. SKILLS SECTION -->
+    <div class="card" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.5rem; margin: 0;">Skills</h2>
+            <button class="btn btn-tonal" onclick="openSkillModal()">
+                <span class="material-icons-outlined">add</span> Add Skill
+            </button>
+        </div>
+
+        <!-- Technical Skills -->
+        <h4 style="margin-top:0; margin-bottom: 16px;">Technical Skills</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            {% for skill in skills %}
+            {% if skill.category == 'Technical' or not skill.category %}
+            <div style="background-color: var(--md-sys-color-background); padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <strong>{{ skill.name }}</strong>
+                    <span>{{ skill.percentage }}%</span>
+                </div>
+                <div style="background-color: var(--md-sys-color-surface-variant); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 12px;">
+                    <div style="background-color: var(--md-sys-color-primary); width: {{ skill.percentage }}%; height: 100%;"></div>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button onclick="openSkillModal('{{ skill.id }}', '{{ skill.name }}', '{{ skill.percentage }}', '{{ skill.category }}')" class="btn btn-outlined" style="padding: 4px 12px; font-size: 12px; height: auto; min-width: auto;">Edit</button>
+                    <a href="{% url 'delete_skill' skill.id %}" onclick="return confirm('Delete?')" class="btn btn-outlined" style="padding: 4px 12px; font-size: 12px; color: #b3261e; border-color: #b3261e; min-width: auto;">Delete</a>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Professional Skills -->
+        <h4 style="margin-bottom: 16px;">Professional Skills</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+            {% for skill in skills %}
+            {% if skill.category == 'Professional' %}
+            <div style="background-color: var(--md-sys-color-background); padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <strong>{{ skill.name }}</strong>
+                    <span>{{ skill.percentage }}%</span>
+                </div>
+                <div style="background-color: var(--md-sys-color-surface-variant); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 12px;">
+                    <div style="background-color: var(--md-sys-color-primary); width: {{ skill.percentage }}%; height: 100%;"></div>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button onclick="openSkillModal('{{ skill.id }}', '{{ skill.name }}', '{{ skill.percentage }}', '{{ skill.category }}')" class="btn btn-outlined" style="padding: 4px 12px; font-size: 12px; height: auto; min-width: auto;">Edit</button>
+                    <a href="{% url 'delete_skill' skill.id %}" onclick="return confirm('Delete?')" class="btn btn-outlined" style="padding: 4px 12px; font-size: 12px; color: #b3261e; border-color: #b3261e; min-width: auto;">Delete</a>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. CERTIFICATES SECTION -->
+    <div class="card" style="margin-top: 24px;">
+         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.5rem; margin: 0;">Certificates</h2>
+            <button class="btn btn-tonal" onclick="openCertModal()">
+                <span class="material-icons-outlined">add</span> Add Certificate
+            </button>
+        </div>
+        
+        <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px;">
+            {% for cert in certificates %}
+                <div style="min-width: 200px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; overflow: hidden;">
+                    <img src="{{ cert.image.url }}" style="width: 100%; height: 120px; object-fit: cover;">
+                    <div style="padding: 12px;">
+                        <h4 style="margin: 0 0 4px 0;">{{ cert.title }}</h4>
+                        <small style="color: var(--md-sys-color-on-surface-variant);">{{ cert.tech_used }}</small>
+                        <div style="margin-top: 12px; display: flex; gap: 8px;">
+                            <button onclick="openCertModal('{{ cert.id }}', '{{ cert.title }}', '{{ cert.tech_used }}')" class="btn btn-outlined" style="padding: 4px 8px; font-size: 11px; flex: 1;">Edit</button>
+                            <a href="{% url 'delete_certificate' cert.id %}" onclick="return confirm('Delete?')" class="btn btn-outlined" style="padding: 4px 8px; font-size: 11px; color: #b3261e; border-color: #b3261e; flex: 1; justify-content: center;">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 4. INTERNSHIPS -->
+    <div class="card" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.5rem; margin: 0;">Internships</h2>
+            <button class="btn btn-tonal" onclick="openInternshipModal()">
+                <span class="material-icons-outlined">add</span> Add Internship
+            </button>
+        </div>
+        
+        <ul style="list-style: none; padding: 0;">
+            {% for i in internships %}
+            <li style="border-bottom: 1px solid var(--md-sys-color-surface-variant); padding: 12px 0; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>{{ i.organization }}</strong> — {{ i.role }}
+                    <div style="font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant);">
+                        {{ i.start_date }} - {% if i.still_continuing %}Present{% else %}{{ i.end_date }}{% endif %}
+                    </div>
+                    {% if i.proof %}
+                        <a href="{{ i.proof.url }}" target="_blank" style="font-size: 0.8rem; text-decoration: none; color: var(--md-sys-color-primary);">View Proof</a>
+                    {% endif %}
+                </div>
+                <div>
+                     <a href="{% url 'edit_internship' i.id %}" class="btn btn-outlined" style="margin-right: 8px;">Edit</a>
+                     <a href="{% url 'delete_internship' i.id %}" onclick="return confirm('Delete?')" class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e;">Delete</a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+
+
+    <!-- 6. OTHER CONTENT -->
+    <div class="card" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.5rem; margin: 0;">More Details (Other Content)</h2>
+            <button class="btn btn-tonal" onclick="openOtherModal()">
+                <span class="material-icons-outlined">add</span> Add Content
+            </button>
+        </div>
+        
+        <ul style="list-style: none; padding: 0;">
+            {% for item in other_contents %}
+            <li style="border-bottom: 1px solid var(--md-sys-color-surface-variant); padding: 12px 0;">
+                 <div style="display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer;" onclick="toggleDetail('detail-{{ item.id }}', 'arrow-{{ item.id }}')">
+                     <div style="flex: 1; padding-right: 16px;">
+                          <strong style="font-size: 1rem; display: block;">{{ item.title }}</strong>
+                          {% if item.subtitle %}<span style="font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">{{ item.subtitle }}</span>{% endif %}
+                          <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 2px;">
+                              Type: <span style="text-transform: capitalize;">{{ item.display_type }}</span>
+                          </div>
+                     </div>
+                     
+                     <div style="display: flex; align-items: flex-start; gap: 16px;">
+                          <div style="display: flex; gap: 8px;" onclick="event.stopPropagation()">
+                              <button onclick="openOtherModal('{{ item.id }}', '{{ item.title|escapejs }}', '{{ item.subtitle|escapejs }}', '{{ item.display_type }}', `{{ item.content|escapejs }}`, '{{ item.table_columns|escapejs }}')" class="btn btn-outlined">Edit</button>
+                              <form method="POST" action="{% url 'manage_other_content' %}" style="margin:0;">
+                                  {% csrf_token %}
+                                  <input type="hidden" name="delete_id" value="{{ item.id }}">
+                                  <button class="btn btn-outlined" style="color: #b3261e; border-color: #b3261e;" onclick="return confirm('Delete?')">Delete</button>
+                              </form>
+                          </div>
+                          
+                          <span id="arrow-{{ item.id }}" class="material-icons-outlined" style="transition: transform 0.3s; margin-top: 4px; color: var(--md-sys-color-on-surface);">keyboard_arrow_down</span>
+                     </div>
+                 </div>
+                 
+                 <!-- Detail Preview -->
+                 <div id="detail-{{ item.id }}" style="display: none; padding: 16px; background-color: var(--md-sys-color-surface-variant); border-radius: 8px; margin-top: 12px; margin-left: 8px;">
+                      {% if item.display_type == 'table' %}
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; min-width: 500px; font-size: 0.9rem;">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid var(--md-sys-color-outline);">
+                                            {% for col in item.get_columns %}
+                                                <th style="padding: 8px; text-align: left; font-weight: 500;">{{ col }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in item.get_rows %}
+                                        <tr style="border-bottom: 1px solid var(--md-sys-color-outline-variant);">
+                                            {% for cell in row %}
+                                                <td style="padding: 8px; color: var(--md-sys-color-on-surface);">{{ cell }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                      {% else %}
+                            <pre style="white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.5; font-size: 0.9rem; color: var(--md-sys-color-on-surface);">{{ item.content }}</pre>
+                            {% if item.image %}
+                                <div style="margin-top: 12px;">
+                                    <div style="font-size: 0.8rem; font-weight: 500; margin-bottom: 4px;">Image Preview:</div>
+                                    <a href="{{ item.image.url }}" target="_blank">
+                                        <img src="{{ item.image.url }}" style="max-height: 100px; border-radius: 4px;">
+                                    </a>
+                                </div>
+                            {% endif %}
+                      {% endif %}
+                      
+                      {% if item.file %}
+                          <div style="margin-top: 12px; font-size: 0.85rem;">
+                              <strong style="display: block; margin-bottom: 4px;">Attached File:</strong>
+                              <a href="{{ item.file.url }}" target="_blank" style="color: var(--md-sys-color-primary);">Download/View File</a>
+                          </div>
+                      {% endif %}
+                 </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- About Full Modal -->
+<div class="modal" id="aboutFullModal">
+    <div class="modal-content">
+        <div class="modal-header">
+             <span class="modal-title">Update Profile</span>
+             <button class="close" onclick="closeModal('aboutFullModal')">&times;</button>
+        </div>
+         <form method="POST" enctype="multipart/form-data" action="{% url 'update_about_full' %}">
+              {% csrf_token %}
+              <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Profile Image (Left Side)</label>
+              {% if about.image %}
+                  <div style="font-size:0.8rem; margin-bottom:4px;">Current: <a href="{{ about.image.url }}" target="_blank">View</a></div>
+              {% endif %}
+              <input type="file" name="image" accept="image/*" class="input-field" style="margin-bottom: 12px; width: 100%;">
+              
+              <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">Background Image (Behind Text/Section)</label>
+              {% if about.background_image %}
+                  <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                      <div style="font-size:0.8rem;">Current: <a href="{{ about.background_image.url }}" target="_blank">View</a></div>
+                      <label style="font-size: 0.8rem; display: flex; align-items: center; gap: 4px; cursor: pointer; color: #b3261e;">
+                          <input type="checkbox" name="delete_background_image"> Delete Image
+                      </label>
+                  </div>
+              {% endif %}
+              <input type="file" name="background_image" accept="image/*" class="input-field" style="margin-bottom: 12px; width: 100%;">
+              
+              <label style="font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; display:block;">About Description</label>
+              <textarea name="description" rows="5" required placeholder="Detailed about description..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">{{ about.description }}</textarea>
+              
+              <div style="margin-top: 16px; text-align: right;">
+                  <button class="btn btn-primary">Update</button>
+              </div>
+         </form>
+    </div>
+</div>
+
+<!-- Skill Modal -->
+<div class="modal" id="skillModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title" id="skillModalTitle">Add Skill</span>
+            <button class="close" onclick="closeModal('skillModal')">&times;</button>
+        </div>
+        <form method="POST" id="skillForm" action="{% url 'add_skill' %}">
+            {% csrf_token %}
+            <input type="text" name="name" id="skillName" placeholder="Skill Name (e.g. Python)" required>
+            <input type="number" name="percentage" id="skillPercentage" placeholder="Percentage (0-100)" min="0" max="100" required>
+            <select name="category" id="skillCategory" required style="margin-top: 12px; margin-bottom: 12px; width: 100%; padding: 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface);">
+                <option value="Technical">Technical</option>
+                <option value="Professional">Professional</option>
+            </select>
+            <div style="margin-top: 16px; text-align: right;">
+                 <button class="btn btn-primary" id="skillBtn">Add Skill</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Certificate Modal -->
+<div class="modal" id="certModal">
+    <div class="modal-content">
+         <div class="modal-header">
+            <span class="modal-title" id="certModalTitle">Add Certificate</span>
+            <button class="close" onclick="closeModal('certModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" id="certForm" action="{% url 'upload_certificate' %}">
+             {% csrf_token %}
+             <input type="text" name="title" id="certTitle" placeholder="Certificate Title" required>
+             <input type="text" name="tech_used" id="certTech" placeholder="Technologies Used" required>
+             
+             <label style="display: block; margin-top: 12px; margin-bottom: 4px;">Certificate File (PDF, JPG, PNG)</label>
+             <div style="border: 2px dashed var(--md-sys-color-outline); border-radius: 8px; padding: 20px; text-align: center; position: relative;" id="drop-zone">
+                 <input type="file" name="file" id="certFile" accept=".pdf, .jpg, .jpeg, .png" onchange="previewFile()" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer;">
+                 <div id="upload-placeholder">
+                    <span class="material-icons-outlined" style="font-size: 48px; color: var(--md-sys-color-primary);">cloud_upload</span>
+                    <p>Click or Drag file to upload</p>
+                 </div>
+                 <div id="preview-container" style="display: none; margin-top: 10px;">
+                     <!-- Preview content will be injected here -->
+                     <div id="file-info" style="margin-bottom: 8px; font-weight: 500;"></div>
+                     <div id="preview-media" style="max-height: 300px; overflow: auto; border: 1px solid #ddd; border-radius: 4px;"></div>
+                     <button type="button" onclick="clearCertFile()" class="btn btn-outlined" style="margin-top: 8px; color: #b3261e; border-color: #b3261e;">Remove</button>
+                 </div>
+             </div>
+
+             <div style="margin-top: 16px; text-align: right;">
+                 <button class="btn btn-primary" id="certBtn">Upload</button>
+             </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Internship Modal -->
+<div class="modal" id="internshipModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title" id="internModalTitle">Add Internship</span>
+            <button class="close" onclick="closeModal('internshipModal')">&times;</button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" action="{% url 'add_internship' %}" id="internForm">
+             {% csrf_token %}
+             <label style="font-size: 0.9rem;">Organization</label>
+             <input type="text" name="organization" id="internOrg" placeholder="Company Name" required style="margin-bottom: 12px;">
+             
+             <label style="font-size: 0.9rem;">Role</label>
+             <input type="text" name="role" id="internRole" placeholder="Job Title" required style="margin-bottom: 12px;">
+             
+             <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                 <div style="flex: 1;">
+                     <label style="font-size: 0.9rem;">Start Date</label>
+                     <input type="date" name="start_date" id="internStart" required>
+                 </div>
+                 <div style="flex: 1;">
+                     <label style="font-size: 0.9rem;">End Date</label>
+                     <input type="date" name="end_date" id="internEnd">
+                 </div>
+             </div>
+             
+             <div style="margin-bottom: 12px;">
+                 <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                     <input type="checkbox" name="still_continuing" id="internContinuing"> Still Working Here
+                 </label>
+             </div>
+             
+             <label style="font-size: 0.9rem;">Proof (Certificate/Letter)</label>
+             <input type="file" name="proof" id="internProof" style="margin-bottom: 16px; width: 100%;">
+             
+             <div style="text-align: right;">
+                 <button class="btn btn-primary" id="internBtn">Save</button>
+             </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    function toggleDetail(id, arrowId) {
+        var x = document.getElementById(id);
+        var arrow = document.getElementById(arrowId);
+        if (x.style.display === "none") {
+            x.style.display = "block";
+            arrow.style.transform = "rotate(180deg)";
+        } else {
+            x.style.display = "none";
+            arrow.style.transform = "rotate(0deg)";
+        }
+    }
+</script>
+
+<!-- Education Modal -->
+<div class="modal" id="educationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+             <span class="modal-title" id="eduModalTitle">Add Education</span>
+             <button class="close" onclick="closeModal('educationModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'manage_education' %}" id="eduForm">
+             {% csrf_token %}
+             <input type="hidden" name="edu_id" id="eduId">
+             
+             <label style="font-size: 0.9rem;">Institution</label>
+             <input type="text" name="institution" id="eduInstitution" required style="margin-bottom: 12px;">
+             
+             <label style="font-size: 0.9rem;">Degree</label>
+             <input type="text" name="degree" id="eduDegree" required style="margin-bottom: 12px;">
+             
+             <div style="display: flex; gap: 16px;">
+                 <div style="flex: 1;">
+                     <label style="font-size: 0.9rem;">Duration</label>
+                     <input type="text" name="duration" id="eduDuration" placeholder="e.g. 2020-2024" required style="margin-bottom: 12px;">
+                 </div>
+                 <div style="flex: 1;">
+                     <label style="font-size: 0.9rem;">Score</label>
+                     <input type="text" name="score" id="eduScore" placeholder="e.g. 8.5 CGPA" style="margin-bottom: 12px;">
+                 </div>
+             </div>
+             
+             <div style="text-align: right; margin-top: 16px;">
+                  <button class="btn btn-primary" id="eduBtn">Save</button>
+             </div>
+        </form>
+    </div>
+</div>
+
+<!-- Other Content Modal -->
+<div class="modal" id="otherModal">
+    <div class="modal-content">
+         <div class="modal-header">
+             <span class="modal-title" id="otherModalTitle">Add More Details</span>
+             <button class="close" onclick="closeModal('otherModal')">&times;</button>
+         </div>
+         <form method="POST" enctype="multipart/form-data" action="{% url 'manage_other_content' %}" id="otherForm">
+             {% csrf_token %}
+             <input type="hidden" name="oid" id="otherId">
+             
+             <label style="font-size: 0.9rem;">Title</label>
+             <input type="text" name="title" id="otherTitle" placeholder="Section Title" required style="margin-bottom: 12px;">
+             
+             <label style="font-size: 0.9rem;">Subtitle (Optional)</label>
+             <input type="text" name="subtitle" id="otherSubtitle" placeholder="Subtitle" style="margin-bottom: 12px;">
+             
+             <label style="font-size: 0.9rem;">Display Type</label>
+             <select name="display_type" id="otherType" onchange="toggleOtherFields()" style="width: 100%; padding: 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface); margin-bottom: 12px;">
+                 <option value="paragraph">Paragraph</option>
+                 <option value="table">Table</option>
+             </select>
+             
+             <!-- Table Columns (Hidden for Paragraph) -->
+             <div id="columnField" style="display: none;">
+                 <label style="font-size: 0.9rem;">Table Columns (Comma Separated)</label>
+                 <input type="text" name="table_columns" id="otherColumns" placeholder="e.g. Year, Role, Company" style="margin-bottom: 12px;">
+             </div>
+             
+             <label style="font-size: 0.9rem;" id="contentLabel">Content</label>
+             <p id="tableHelper" style="display: none; font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: -4px; margin-bottom: 8px;">
+                 Enter each row on a new line. Separate columns with commas.<br>
+                 Example:<br>
+                 2023, Developer, Google<br>
+                 2022, Designer, Adobe
+             </p>
+             <textarea name="content" id="otherContent" rows="5" placeholder="Enter text..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 12px;"></textarea>
+             
+             <div id="mediaFields">
+                 <label style="font-size: 0.9rem;">Image (Optional)</label>
+                 <input type="file" name="image" style="margin-bottom: 12px; width: 100%;">
+                 
+                 <label style="font-size: 0.9rem;">File Attachment (Optional)</label>
+                 <input type="file" name="file" style="margin-bottom: 12px; width: 100%;">
+             </div>
+
+             <div style="text-align: right;">
+                 <button class="btn btn-primary" id="otherBtn">Save</button>
+             </div>
+         </form>
+    </div>
+</div>
+
+<script>
+    // Other Content
+    function openOtherModal(id, title, subtitle, type, content, columns) {
+        document.getElementById('otherId').value = id || '';
+        document.getElementById('otherTitle').value = title || '';
+        document.getElementById('otherSubtitle').value = subtitle || '';
+        document.getElementById('otherType').value = type || 'paragraph';
+        document.getElementById('otherContent').value = content || '';
+        document.getElementById('otherColumns').value = columns || '';
+        
+        if (id) {
+             document.getElementById('otherModalTitle').innerText = "Edit Details";
+             document.getElementById('otherBtn').innerText = "Update";
+        } else {
+             document.getElementById('otherModalTitle').innerText = "Add Details";
+             document.getElementById('otherBtn').innerText = "Add";
+        }
+        
+        toggleOtherFields();
+        openModal('otherModal');
+    }
+
+    function toggleOtherFields() {
+        const type = document.getElementById('otherType').value;
+        const columnField = document.getElementById('columnField');
+        const tableHelper = document.getElementById('tableHelper');
+        const contentLabel = document.getElementById('contentLabel');
+        
+        if (type === 'table') {
+            columnField.style.display = 'block';
+            tableHelper.style.display = 'block';
+            contentLabel.innerText = 'Table Rows';
+        } else {
+            columnField.style.display = 'none';
+            tableHelper.style.display = 'none';
+            contentLabel.innerText = 'Paragraph Content';
+        }
+    }
+
+    // Education
+    function openEducationModal(id, institution, degree, duration, score) {
+        document.getElementById('eduId').value = id || '';
+        document.getElementById('eduInstitution').value = institution || '';
+        document.getElementById('eduDegree').value = degree || '';
+        document.getElementById('eduDuration').value = duration || '';
+        document.getElementById('eduScore').value = score || '';
+        
+        document.getElementById('eduModalTitle').innerText = id ? "Edit Education" : "Add Education";
+        document.getElementById('eduBtn').innerText = id ? "Update" : "Add";
+        
+        openModal('educationModal');
+    }
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    // Skills
+    function openSkillModal(id, name, percentage, category) {
+        const form = document.getElementById('skillForm');
+        const title = document.getElementById('skillModalTitle');
+        const btn = document.getElementById('skillBtn');
+        
+        if (id) {
+            form.action = "/dashboard/about/edit-skill/" + id + "/";
+            document.getElementById('skillName').value = name;
+            document.getElementById('skillPercentage').value = percentage;
+            document.getElementById('skillCategory').value = category || 'Technical';
+            title.innerText = "Edit Skill";
+            btn.innerText = "Update";
+        } else {
+            form.action = "{% url 'add_skill' %}";
+            document.getElementById('skillName').value = "";
+            document.getElementById('skillPercentage').value = "";
+            document.getElementById('skillCategory').value = "Technical";
+            title.innerText = "Add Skill";
+            btn.innerText = "Add";
+        }
+        openModal('skillModal');
+    }
+
+    // Certificates
+    function openCertModal(id, title, tech) {
+        const form = document.getElementById('certForm');
+        const modalTitle = document.getElementById('certModalTitle');
+        const btn = document.getElementById('certBtn');
+        const fileInput = document.getElementById('certFile');
+        
+        clearCertFile(); // Clear previous preview
+
+        if (id) {
+            form.action = "/edit-certificate/" + id + "/";
+            document.getElementById('certTitle').value = title;
+            document.getElementById('certTech').value = tech;
+            fileInput.required = false; // Not required on edit
+            modalTitle.innerText = "Edit Certificate";
+            btn.innerText = "Update";
+        } else {
+            form.action = "{% url 'upload_certificate' %}";
+            document.getElementById('certTitle').value = "";
+            document.getElementById('certTech').value = "";
+            fileInput.required = true;
+            modalTitle.innerText = "Add Certificate";
+            btn.innerText = "Upload";
+        }
+        openModal('certModal');
+    }
+
+    function previewFile() {
+        const fileInput = document.getElementById('certFile');
+        const file = fileInput.files[0];
+        const previewContainer = document.getElementById('preview-container');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const fileInfo = document.getElementById('file-info');
+        const previewMedia = document.getElementById('preview-media');
+
+        if (!file) return;
+
+        // Size validation (e.g., 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert("File is too large (Max 5MB)");
+            fileInput.value = "";
+            return;
+        }
+
+        const fileType = file.type;
+        const validTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+        
+        if (!validTypes.includes(fileType)) {
+             alert("Invalid file type. Please upload PDF, JPG, or PNG.");
+             fileInput.value = "";
+             return;
+        }
+
+        // GUI Updates
+        uploadPlaceholder.style.display = 'none';
+        previewContainer.style.display = 'block';
+        fileInfo.innerText = `${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+        previewMedia.innerHTML = '';
+
+        const reader = new FileReader();
+
+        if (fileType.startsWith('image/')) {
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                img.style.display = 'block';
+                previewMedia.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        } else if (fileType === 'application/pdf') {
+            const objectUrl = URL.createObjectURL(file);
+            const iframe = document.createElement('iframe');
+            iframe.src = objectUrl;
+            iframe.style.width = '100%';
+            iframe.style.height = '300px';
+            iframe.style.border = 'none';
+            previewMedia.appendChild(iframe);
+        }
+    }
+
+    function clearCertFile() {
+        const fileInput = document.getElementById('certFile');
+        const previewContainer = document.getElementById('preview-container');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        
+        fileInput.value = "";
+        previewContainer.style.display = 'none';
+        uploadPlaceholder.style.display = 'block';
+        document.getElementById('preview-media').innerHTML = '';
+    }
+
+    function openInternshipModal() {
+        openModal('internshipModal');
+    }
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    }
+</script>
+
+{% endblock %}

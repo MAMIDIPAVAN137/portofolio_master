@@ -1,0 +1,74 @@
+PORTFOLIO FRONTEND CONTENT STRUCTURE
+
+1. HOME PAGE (index.html)
+   ----------------------
+   - Hero Section:
+     * Headings: Dynamic Typing Text (e.g., Designer, Web Developer), Name.
+     * Content: Quick stats (Projects Completed, Satisfied Clients), "Download Resume" button, Profile Image.
+   
+   - Mini About Section:
+     * Heading: "About Me"
+     * Content: Short introduction text, "Know More" button (links to About page), Secondary About Image.
+
+   - Technologies Section:
+     * Heading: "Technologies"
+     * Content: A scrolling marquee (slider) displaying icons and names of tools/technologies you know.
+
+   - Featured Projects Section:
+     * Heading: "Featured Projects"
+     * Content: A grid of selected project cards showing Project Image, Title, Brief Description, and "View Details" button.
+
+   - Testimonials Section:
+     * Heading: "What Clients Say"
+     * Content: Client reviews with Image, Comment text, Star Rating (1-5), and Client Name.
+
+2. ABOUT PAGE (about.html)
+   -----------------------
+   - Biography Section:
+     * Heading: "About Me"
+     * Content: Large Profile Image, Background Cover Image, Detailed Description/Bio text.
+
+   - Skills Section:
+     * Sub-Headings: "Technical Skills", "Professional Skills"
+     * Content: Progress bars showing skill name and proficiency percentage (e.g., Python 90%).
+
+   - Certificates Section:
+     * Heading: "Certificates"
+     * Content: Grid of certificates. Each card shows PDF/Image preview, Title, Technologies used, Likes count, and Comments section.
+
+   - Internships Section:
+     * Heading: "Internships"
+     * Content: List of experience cards with Organization Name, Role, Date Duration (Start - End/Present), and "View Proof" document link.
+
+   - More Info Section:
+     * Heading: "More Info"
+     * Content: Dynamic content which can be Tables (rows/columns) or Text/Image blocks with downloadable files.
+
+3. PROJECTS PAGE (projects.html)
+   -----------------------------
+   - Header Section:
+     * Heading: "Projects"
+     * Content: Search bar (to find projects by name), Filter buttons (All, Videos, Images, Websites, 3D Models).
+
+   - Projects Grid:
+     * Content: Gallery of all project cards.
+     * Card Details: Media thumbnail (Video/Image), Title, Description, "Details" button, "Preview" button (opens in a popup modal).
+
+4. GALLERY PAGE (gallery.html)
+   ---------------------------
+   - Header Section:
+     * Heading: "Gallery"
+   
+   - Masonry Layout:
+     * Content: A mixed grid of Images and Videos.
+     * Item Details: Title, Description. Clicking an item opens it in a full-screen modal view.
+
+5. CONTACT PAGE (contact.html)
+   ---------------------------
+   - Info Section:
+     * Heading: "Get in touch"
+     * Content: Intro text, Contact details (Address, Email, Phone), Social Media links (e.g., LinkedIn, GitHub), "Give Feedback" button.
+
+   - Message Form Section:
+     * Heading: "Send Message"
+     * Content: Form fields for Name, Email, Phone Number, Subject, and Message. (Requires user login to see form, otherwise shows Login/Register buttons).
